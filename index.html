@@ -48,8 +48,8 @@ kbd{font:900 1em Nunito,sans-serif;background:var(--creme);color:var(--bord);bor
 [data-jeu=non] #haut,[data-jeu=non] #aide{display:none}
 
 #hCode:empty{display:none}#hCode{letter-spacing:2px}#hCode small{letter-spacing:0}.co svg{width:24px;height:24px;margin-top:4px}
-#tickets{position:fixed;left:min(730px,52vw);right:12px;top:8px;display:flex;gap:7px;pointer-events:none;justify-content:flex-end}@media(max-width:1250px){#tickets{left:12px;top:66px}}
-.ticket{background:#fffdf2;border:2px solid var(--ink);border-top:7px solid var(--rouge);border-radius:4px;flex:0 1 138px;min-width:0;overflow:hidden;padding:2px 6px 5px;box-shadow:0 4px 8px #0005;font-size:14px;line-height:1.15;animation:tomb .25s}.ticket b{font-size:13px;color:var(--bord)}.ticket svg{width:100%;height:62px;display:block}.ticket path{fill:none;stroke:#22366e;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.ticket small{font-size:12px;color:#8a5a4a}.ticket.urg{border-color:var(--rouge);background:#ffe1d8}
+#gestes{z-index:4}#ecran{z-index:5}#menu{z-index:5}#tickets{position:fixed;z-index:3;left:min(730px,52vw);right:12px;top:8px;display:flex;gap:7px;pointer-events:none;justify-content:flex-end}@media(max-width:1250px){#tickets{left:12px;top:66px}}
+.ticket{background:#fffdf2;border:2px solid var(--ink);border-top:7px solid var(--rouge);border-radius:4px;flex:0 1 138px;min-width:0;overflow:hidden;padding:2px 6px 5px;box-shadow:0 4px 8px #0005;font-size:14px;line-height:1.15;animation:tomb .25s}.ticket b{font-size:13px;color:var(--bord)}.ticket svg{width:100%;height:62px;display:block}.ticket svg:not(.torchon) path{fill:none;stroke:#22366e;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.ticket small{font-size:12px;color:#8a5a4a}.ticket.urg{border-color:var(--rouge);background:#ffe1d8}
 .ticket ul{margin:3px 0;padding:0;list-style:none}.ticket li.ok{opacity:.35;text-decoration:line-through}.ticket .mal{font:italic 700 17px/1 'Segoe Script','Bradley Hand',cursive;color:#22366e;transform:rotate(-3deg);filter:blur(.7px);letter-spacing:-2px}
 @keyframes tomb{from{transform:translateY(-30px)}}
 #taches{position:fixed;right:12px;top:10px;display:grid;gap:3px;background:#fdf0d5ee;border:2px solid var(--or);border-radius:12px;padding:9px 13px;font-size:15px;max-width:236px;pointer-events:none}#taches:empty{display:none}#taches b{font:700 18px 'Playfair Display',Georgia,serif;color:var(--bord)}#taches span::before{content:"○ ";color:var(--rouge)}#taches .ok{opacity:.5}#taches .ok::before{content:"● ";color:var(--vert)}
@@ -123,10 +123,10 @@ const REG={vitesse:4.7,course:1.45,cuit:9,parfait:13,brule:17,feuA:27,feu:95,tou
 const ING={farine:{n:'Farine',p:4,q:1},creme:{n:'Crème',p:8,q:1},oignon:{n:'Oignons',p:5,q:1,dec:1},lardon:{n:'Lardons',p:10,q:1,dec:1},fromage:{n:'Emmental',p:9,q:1},champi:{n:'Champignons',p:8,q:1,dec:1},munster:{n:'Munster',p:12,q:1,dec:1},ail:{n:'Ail',p:6,q:1,dec:1},pomme:{n:'Pommes',p:7,q:1,dec:1},
  bois:{n:'Bûches',p:6,q:4,u:'x4'},fut:{n:'Fût de bière',p:22,q:1,u:'12 chopes'},vin:{n:'Vin blanc',p:12,q:6,u:'6 verres'},picon:{n:'Picon',p:10,q:6,u:'6 doses'},carton:{n:'Boîtes à emporter',p:4,q:8,u:'x8'}};
 const GARN=['creme','oignon','lardon','fromage','champi','munster','ail','pomme'];
-const REC={tradi:{n:'Tradi',g:['creme','oignon','lardon'],p:12},vege:{n:'Végé',g:['creme','oignon'],p:11},gratinee:{n:'Gratinée',g:['creme','oignon','lardon','fromage'],p:15},forest:{n:'Forestière',g:['creme','oignon','lardon','champi'],p:16},munster:{n:'Munster',g:['creme','oignon','munster'],p:17},ail:{n:"À l'ail",g:['creme','lardon','ail'],p:15},pomme:{n:'Pomme flambée',g:['creme','pomme'],p:16,flambe:1}};
-const COULR={tradi:'#c0392b',vege:'#3c7a4f',gratinee:'#d99a00',forest:'#7a5230',munster:'#e0701f',ail:'#7d9a2e',pomme:'#b83a8a'};
+const REC={tradi:{n:'Tradi',g:['creme','oignon','lardon'],p:12},gratinee:{n:'Gratinée',g:['creme','oignon','lardon','fromage'],p:15},forest:{n:'Forestière',g:['creme','oignon','lardon','champi'],p:16},munster:{n:'Munster',g:['creme','oignon','munster'],p:17},ail:{n:"À l'ail",g:['creme','lardon','ail'],p:15},pomme:{n:'Pomme flambée',g:['creme','pomme'],p:16,flambe:1}};
+const COULR={tradi:'#c0392b',gratinee:'#d99a00',forest:'#7a5230',munster:'#e0701f',ail:'#7d9a2e',pomme:'#b83a8a'};
 const BOI={biere:{n:'Bière',p:4},vin:{n:'Vin blanc',p:5},picon:{n:'Picon bière',p:6}};
-const ALS={tradi:'E Flammekueche met Speck',vege:'E Flammekueche ohne Speck',gratinee:'E Gratinierti',forest:'E Flammekueche met Pilz',munster:'E Flammekueche met Minschterkas',ail:'E Flammekueche met Knowli',pomme:'E Flammekueche met Äpfel',biere:'E Bier',vin:'E Glas Wisser',picon:'E Picon'};
+const ALS={tradi:'E Flammekueche met Speck',gratinee:'E Gratinierti',forest:'E Flammekueche met Pilz',munster:'E Flammekueche met Minschterkas',ail:'E Flammekueche met Knowli',pomme:'E Flammekueche met Äpfel',biere:'E Bier',vin:'E Glas Wisser',picon:'E Picon'};
 const SEM=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
 const JOURS=[
  {t:'La réouverture',de:'Tante Odile',m:"L'auberge est à toi, mon petit. Les colis sont devant la porte de service. Range, pétris, coupe, allume le four, et seulement après tu ouvres.",but:'Servir {c} tables',v:'servis',c:4,arr:21},
@@ -403,10 +403,10 @@ const estT=p=>p.t=='table'||p.t=='zinc';
 const tourne=(p,x,z)=>[[x,z],[z,-x],[-x,-z],[-z,x]][p.r|0];
 const assises=p=>(p.t=='table'?[[-1,0],[1,0]]:p.t=='zinc'?[[0,-1]]:[]).map(c=>{const[a,b]=tourne(p,...c);return[p.x+a,p.z+b]});
 const newP=(t,x,z,g,r)=>{const p={t,x,z};if(r)p.r=r;if(g)p.g=g;if(t=='four')p.f=[0,0,0];if(estT(p)||t=='guichet')Object.assign(p,{ph:'vide',cmd:[],pat:1});return p};
-function mondeNeuf(mode){const o=0,w={mode,jour:1,ph:'matin',t:0,hor:0,ho:1,arg:150,rep:3,xp:0,niv:1,pts:0,tal:{},am:{},rec:['tradi','vege'],boi:['biere'],jrec:['tradi','vege'],offre:null,
+function mondeNeuf(mode){const o=0,w={mode,jour:1,ph:'matin',t:0,hor:0,ho:1,arg:150,rep:3,xp:0,niv:1,pts:0,tal:{},am:{},rec:['tradi'],boi:['biere'],jrec:['tradi'],offre:null,
  st:{farine:2,creme:2,oignon:2,lardon:1,fromage:0,champi:0,munster:0,ail:0,pomme:0,bois:6,fut:1,vin:0,picon:0,carton:0},bac:{},pate:0,feu:0,colis:[['farine',1],['creme',1],['oignon',1],['lardon',1]],prop:[5,5],max:5,ev:[0,0],pou:0,wc:0,fut:12,coeurs:3,
  po:IMPL.map(a=>newP(...a)),cl:[],P:{},fl:[],pr:[],msg:[],mn:0,file:[],ral:null,bat:0,plan:PLAN,j:null,et:{},dif:1,lis:0,record:0};for(const g of GARN)w.bac[g]=0;
- if(mode=='horde'){Object.assign(w,{arg:0,pate:12,feu:1,jrec:['tradi','vege','gratinee'],rec:['tradi','vege','gratinee'],colis:[]});for(const g of['creme','oignon','lardon','fromage'])w.bac[g]=16;Object.assign(w.st,{farine:9,creme:9,oignon:9,lardon:9,fromage:9,bois:40,fut:6});w.max=8;w.prop=[8,8];w.po.push(newP('bac',-2,-4,'fromage'),newP('table',3,0))}
+ if(mode=='horde'){Object.assign(w,{arg:0,pate:12,feu:1,jrec:['tradi','gratinee'],rec:['tradi','gratinee'],colis:[]});for(const g of['creme','oignon','lardon','fromage'])w.bac[g]=16;Object.assign(w.st,{farine:9,creme:9,oignon:9,lardon:9,fromage:9,bois:40,fut:6});w.max=8;w.prop=[8,8];w.po.push(newP('bac',-2,-4,'fromage'),newP('table',3,0))}
  w.j=compteurs();return w}
 const compteurs=()=>({servis:0,bieres:0,belles:0,chasses:0,emporte:0,critique:0,propres:0,gagne:0,partis:0,tips:0,frais:0,achats:0,notes:[],avis:[],nr:0,vip:0,combo:0});
 const EVT=()=>{const n=nj(),k=[.6,.6,.85,1.05,1.25][n],E=EVT0(),r={...E};if(['servis','bieres','gagne','emporte'].includes(E.v))r.c=Math.ceil(E.c*k);if(E.min)r.min=Math.ceil(E.min*k);r.but=E.but.replace('{c}',r.c).replace('{m}',r.min);return r};
@@ -510,7 +510,7 @@ function avis(t,ok){const m=t.nn?.length?t.nn.reduce((a,b)=>a+b)/t.nn.length:70,
 /* ---------- Clients ---------- */
 function nouveauClient(sp,x,z){const c={i:idc++,x,z,a:-1.57,sp,_c:[],_v:2.9+R()*.4};W.cl.push(c);return c}
 const cli=i=>W.cl.find(c=>c.i==i);
-function commander(t,emp){const rs=W.jrec.filter(r=>REC[r]),r=()=>{const x=pris(rs),c={r:x};if(R()<.22){const op=REC[x].g.filter(g=>g!='creme'&&(g=='oignon'||g=='lardon'));if(op.length&&!(x=='tradi'&&0))c.s=pris(op);if(REC[x].g.length-1<2)delete c.s}return c},boi=W.boi.filter(b=>b=='biere'||W.st[b]>0),E=EVT();
+function commander(t,emp){const rs=W.jrec.filter(r=>REC[r]),r=()=>{const x=pris(rs),c={r:x};if(R()<.4){const op=REC[x].g.filter(g=>g!='creme'&&(g=='oignon'||g=='lardon'));if(op.length&&!(x=='tradi'&&0))c.s=pris(op);if(REC[x].g.length-1<2)delete c.s}return c},boi=W.boi.filter(b=>b=='biere'||W.st[b]>0),E=EVT();
  if(t.t=='zinc'){t.cmd=Array.from({length:R()<.3?2:1},()=>({b:pris(W.boi.filter(b=>b=='biere'||W.st[b]>0))}));t.als=W.jour>2&&R()<.4?1:0;return}const n=emp?1:t.g.length;t.cmd=[r()];if(emp){if(R()<.3)t.cmd.push(r())}else{if(E.moto||R()<.6)t.cmd.push({b:E.moto?'biere':pris(boi)});if(n>1){if(E.moto)t.cmd.push({b:'biere'});else if(R()<.35+W.jour*.02)t.cmd.push(r());else if(R()<.4)t.cmd.push({b:pris(boi)})}}
  t.als=!emp&&W.jour>2&&R()<.16?1:0}
 function installer(t,ids,vip){Object.assign(t,{ph:'entre',g:ids,cmd:[],pat:1,du:0,tip:0,sa:0,sb:0,vip:vip?1:0,nn:null,als:0});const A=assises(t);ids.forEach((id,k)=>{const c=cli(id),[x,z]=A[k];c._c=[...chemin(c.x>8.5?8:c.x,c.x>8.5?0:c.z,x,z),[t.x+(x-t.x)*.86,t.z+(z-t.z)*.86]]});}
@@ -711,10 +711,20 @@ function vuePostes(dt){while(VP.length>W.po.length)oterP(VP.pop());W.po.forEach(
   if(estT(p)||p.t=='guichet')bulle(p,q,i)})}
 function oterP(q){S.remove(q.g);for(const b of[].concat(q.b||[],q.bl||[],q.bf||[],q.bu||[],q.tk||[]))(b.e||b).remove()}
 /* bulle au-dessus de la table + ticket en haut de l'écran */
+/* ticket validé sans rien écrire : mots abrégés, lettres de travers ou avalées, ratures, pâtés d'encre et rond de bière */
+const ABR={Tradi:'trad',Gratinée:'gratn',Forestière:'forst',Munster:'mnstr',"À l'ail":'ail',"Pomme flambée":'pom fl',Bière:'bier','Vin blanc':'vin b','Picon bière':'picn'};
+function torchon(p,i){const g=p.cmd.reduce((a,c)=>a+nomC(c).length*7,i*31+W.jour*13);let k=0;const r=()=>hz(g,++k),N=p.cmd.length,f=n=>n.toFixed(1);let o='';const enc=['#22366e','#1b2a57','#33488a'][Math.floor(r()*3)];
+ o+=`<ellipse cx="${f(20+r()*86)}" cy="${f(16+r()*32)}" rx="21" ry="19" fill="none" stroke="#b9853a" stroke-width="3.500" opacity=".28"/>`;
+ p.cmd.forEach((c,n)=>{const t=(c.b?ABR[BOI[c.b].n]:ABR[REC[c.r].n]+(c.s?' ss '+(c.s=='oignon'?'oign':'lard'):''))||'',h=N>2?15:19;let x=5+r()*9;const y0=(n+.75)*60/N,pente=(r()-.5)*.24;
+  for(const l of t){const y=y0+x*pente+(r()-.5)*7,q=r();if(l==' '){x+=7;continue}if(q<.2){o+=`<path d="M${f(x)} ${f(y-3)}q3-${f(4+r()*7)} 5 1t4-${f(r()*6)}t3 ${f(r()*5)}" fill="none" stroke="${enc}" stroke-width="1.700"/>`;x+=8}else{const T=h*(.72+r()*.6);o+=`<text x="0" y="0" font-size="${f(T)}" transform="translate(${f(x)} ${f(y)}) rotate(${f((r()-.5)*68)}) skewX(${f((r()-.5)*50)}) scale(${f(.8+r()*.5)} 1)" fill="${enc}" font-family="'Segoe Script','Bradley Hand','Comic Sans MS',cursive" font-weight="700">${q>.93?'':l}</text>`;x+=T*.44+r()*2.5}}
+  if(r()<.45)o+=`<path d="M${f(4+r()*30)} ${f(y0-2)}q20-${f(r()*12)} 34 1t38-${f(r()*8)}" fill="none" stroke="${enc}" stroke-width="1.500" opacity=".8"/>`});
+ for(let n=0;n<3;n++){const x=r()*118+4,y=r()*56+4,q=1.5+r()*4;o+=`<circle cx="${f(x)}" cy="${f(y)}" r="${f(q)}" fill="${enc}"/><circle cx="${f(x+q+2)}" cy="${f(y+r()*5)}" r="1.100" fill="${enc}"/>`}
+ o+=`<path d="M${f(60+r()*20)} ${f(20+r()*20)}l${f(26+r()*20)} ${f(r()*8-4)}" stroke="${enc}" stroke-width="9" opacity=".13" stroke-linecap="round"/>`;
+ return`<svg class="torchon" viewBox="0 0 126 64">${o}</svg><small>${p.cmd.filter(c=>c.ok).length} servi sur ${N}</small>`}
 const lisible=()=>am('tablette')||W.lis||W.mode=='horde';
 const nomC=c=>c.b?BOI[c.b].n:REC[c.r].n+(c.s?' sans '+ING[c.s].n.toLowerCase():'');
 function bulle(p,q,i){const v={commande:'✋',attend:'',addition:'€',lit:'…'}[p.ph];if(v==null){if(q.bu){q.bu.remove();q.bu=null}}else{if(!q.bu){q.bu=dom('div','bulle',$('bulles'));q.bk=''}const n=p.t=='guichet'?'G':nomT(p),k=p.ph+n+p.vip+(p.cmd.filter(c=>c.ok).length);if(q.bk!==k){q.bk=k;q.bu.className='bulle '+p.ph+(p.vip?' vip':'');q.bu.innerHTML=`<b>${n+(v?' '+v:'')}</b>${p.ph=='lit'?'':'<div class="pat"><i></i></div>'}`;q.bi=q.bu.querySelector('i')}if(q.bi){q.bi.style.width=borne(p.pat,0,1)*100+'%';q.bi.style.background=p.pat>.5?'#69c46d':p.pat>.25?'#f3b33d':'#c8322b'}placer(q.bu,p.x,p.t=='guichet'?2.5:1.9,p.z+(p.t=='guichet'?.6:0))}
- if(p.ph=='attend'){const d=DES[i],n=p.t=='guichet'?'G':nomT(p),k=n+(lisible()?'L':(d||'').length)+p.cmd.map(c=>c.ok?1:0).join('')+p.cmd.map(nomC).join();if(!q.tk){q.tk=dom('div','ticket',$('tickets'));q.tkk=''}if(q.tkk!==k){q.tkk=k;q.tk.innerHTML=`<b>${p.t=='guichet'?'À emporter':p.t=='zinc'?'Bar '+n.slice(1):'Table '+n}</b>`+(lisible()||!d?`<ul class="${lisible()?'':'mal'}">${p.cmd.map(c=>`<li class="${c.ok?'ok':''}" ${c.r?`style="border-left:6px solid ${COULR[c.r]};padding-left:5px"`:''}>${nomC(c)}</li>`).join('')}</ul>`:`<svg viewBox="0 0 126 64"><path d="${cheminD(d)}"/></svg><small>${p.cmd.filter(c=>c.ok).length} servi sur ${p.cmd.length}</small>`)}q.tk.classList.toggle('urg',p.pat<.3)}else if(q.tk){q.tk.remove();q.tk=null}}
+ if(p.ph=='attend'){const d=DES[i],n=p.t=='guichet'?'G':nomT(p),k=n+(lisible()?'L':(d||'').length)+p.cmd.map(c=>c.ok?1:0).join('')+p.cmd.map(nomC).join();if(!q.tk){q.tk=dom('div','ticket',$('tickets'));q.tkk=''}if(q.tkk!==k){q.tkk=k;q.tk.innerHTML=`<b>${p.t=='guichet'?'À emporter':p.t=='zinc'?'Bar '+n.slice(1):'Table '+n}</b>`+(lisible()?`<ul>${p.cmd.map(c=>`<li class="${c.ok?'ok':''}" ${c.r?`style="border-left:6px solid ${COULR[c.r]};padding-left:5px"`:''}>${nomC(c)}</li>`).join('')}</ul>`:!d?torchon(p,i):`<svg viewBox="0 0 126 64"><path d="${cheminD(d)}"/></svg><small>${p.cmd.filter(c=>c.ok).length} servi sur ${p.cmd.length}</small>`)}q.tk.classList.toggle('urg',p.pat<.3)}else if(q.tk){q.tk.remove();q.tk=null}}
 const nomT=p=>p.t=='zinc'?'B'+(W.po.filter(q=>q.t=='zinc').indexOf(p)+1):noT(p);
 const noT=p=>W.po.filter(q=>q.t=='table').indexOf(p)+1;
 function lisse(o,x,z,a,dt,vit=14){const f=Math.min(1,dt*vit);if(Math.hypot(x-o.x,z-o.z)>3){o.x=x;o.z=z}o.x+=(x-o.x)*f;o.z+=(z-o.z)*f;let d=a-o.a;d=Math.atan2(Math.sin(d),Math.cos(d));o.a+=d*f}
@@ -822,7 +832,7 @@ function simLocal(j,dt){const J=moi(j);if(!J)return;const e=j.auto?j.auto(j,dt):
  const an=anneau[j.idx],k=J.m!=null?{x:devant(j)[0],z:devant(j)[1],m:1}:j.cible;an.visible=!!k&&(!!k.m||!!of);if(k){an.position.set(k.x,k.fl||k.m?.05:.98,k.z);an.scale.setScalar(k.m&&W.po[J.m]?.t=='table'?1.6:1.05+Math.sin(tps*7)*.04);an.material.color.set(k.m?(libre(k.x,k.z,W.po[J.m])?0x7cff8a:0xff5a4a):j.idx?0xffe45c:0xffffff)}}
 /* ---------- Coop en ligne : l'hôte simule, les invités envoient position et actions ----------
    Trois transports : le salon claude.ai, le pair-à-pair (fichier ouvert hors de claude.ai), et un canal local pour les tests. */
-const VERSION='1.3';
+const VERSION='1.4';
 let lien=null,salon=null;const salonPret=(async()=>{try{salon=await window.claude?.use?.('room')||null}catch{}return salon})();
 const ouvreCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPRSTUVWXYZ'[Math.floor(R()*23)]).join('');
 async function tClaude(code,h,cb){const r=await salon.join('flam-'+code.toLowerCase());r.onPeers(c=>{for(const p of[...c.joined,...c.updated])if(!p.sameTab)cb.data(p.peer,p.presence);for(const p of c.left)cb.part(p.peer)},()=>cb.perdu());if(h)salon.presence({salle:code,nom:OPT.nom||'Une auberge'}).catch(()=>{});return{id:r.peers().find(p=>p.sameTab)?.peer||null,ido:()=>r.peers().find(p=>p.sameTab)?.peer,dire:o=>r.presence(o).catch(()=>{}),fin(){r.leave().catch(()=>{});salon.presence({salle:null,nom:null}).catch(()=>{})}}}
@@ -877,7 +887,7 @@ let svg0=null;try{svg0=localStorage.getItem('flamchef3')}catch{}
 function garder(){if(!hote||!W||W.mode!='histoire'||W.ph=='salon')return;const p=W.P;W.P={};svg0=JSON.stringify(W);W.P=p;try{localStorage.setItem('flamchef3',svg0)}catch{}}
 /* ancienne sauvegarde sans cloison : on repart du nouveau plan et on replace ce qui avait été acheté */
 function migrer(w){if(w.plan==PLAN)return;w.plan=PLAN;const vieux=w.po,av=W;W=w;w.po=IMPL.map(a=>newP(...a));const reste=IMPL.map(a=>a[0]+(a[3]||''));for(const p of vieux){const k=p.t+(p.t=='bac'?p.g:''),i=reste.indexOf(k);if(i>=0)reste.splice(i,1);else if(p.t!='mur'&&!(p.t=='passe'&&p.x==0))ajouter(p.t,p.t=='bac'?p.g:undefined)}W=av}
-const chargerS=()=>{try{const w=JSON.parse(svg0);w.P={};migrer(w);if(w.am.lave&&!w.po.some(p=>p.t=='lavev')){const a=W;W=w;ajouter('lavev');W=a}for(const p of w.po){p.dep=0;p.occ=0}w.msg=[];return w}catch{return null}};
+const chargerS=()=>{try{const w=JSON.parse(svg0);w.P={};w.rec=w.rec.filter(r=>REC[r]);w.jrec=w.jrec.filter(r=>REC[r]);if(!w.jrec.length)w.jrec=['tradi'];migrer(w);if(w.am.lave&&!w.po.some(p=>p.t=='lavev')){const a=W;W=w;ajouter('lavev');W=a}for(const p of w.po){p.dep=0;p.occ=0}w.msg=[];return w}catch{return null}};
 const ETOILE=p=>`<svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.4 7L12 17.7 5.8 21.2l1.400-7L2 9.400l7-.8z" fill="${p?'#e9b44c':'#e5d6ba'}" stroke="#5c1220" stroke-width="1.2"/></svg>`;
 function dom(tag,c,par){const e=document.createElement(tag);e.className=c;par.append(e);return e}
 let vif=null,vifK='';const qui=()=>L[0];
