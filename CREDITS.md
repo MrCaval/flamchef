@@ -8,3 +8,7 @@ Volumes égalisés et fichiers réencodés pour le jeu ; aucun autre changement.
 - « Glee Club Polka » et « Duet Musette », Kevin MacLeod (incompetech.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 - « Fiddles McGinty », « Galway », « Village Consort » et « Bushwick Tarentella » (extrait de 75 secondes, avec fondu final), Kevin MacLeod (incompetech.com), CC BY 4.0
 - « Musette Way », abydos_music, licence Pixabay
+
+# Matières
+
+Bois, tomettes : photos Poly Haven (polyhaven.com), CC0, retravaillées pour le jeu. Pavés, briques, tuiles, plâtre et tissu : fabriqués pour le jeu.
