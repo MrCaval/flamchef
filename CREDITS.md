@@ -11,4 +11,4 @@ Volumes égalisés et fichiers réencodés pour le jeu ; aucun autre changement.
 
 # Matières
 
-Bois, tomettes : photos Poly Haven (polyhaven.com), CC0, retravaillées pour le jeu. Pavés, briques, tuiles, plâtre et tissu : fabriqués pour le jeu.
+Parquet, tomettes, pavés, briques et tuiles : fabriqués pour le jeu.
