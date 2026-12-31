@@ -1156,7 +1156,7 @@ function offre(j){const r=offre0(j),J=moi(j),c=j.cible,p=c?.i!=null&&W.po[c.i];i
  if(o&&!plein(p)&&(!r||r.i))return{t:'Poser ici',f:()=>agir(j,'poser',c.i)};if(!o&&p.o&&(!r||r.i||p.t=='tireuse'||p.t=='bar'||r?.t=='Faire répéter'))return{t:'Prendre',f:()=>agir(j,'prendre',c.i)};return r}
 function offre0(j){const J=moi(j),c=j.cible;if(!J)return null;const o=J.o;if(J.m!=null)return{t:'Poser ici',f:()=>agir(j,'deposer',...devant(j))};if(!c)return null;if(c.fl)return o?null:{t:'Garder : nettoyer',h:[tal('propre')?.4:.9,()=>agir(j,'flaque',c.fl),1]};
  const i=c.i,p=W.po[i],A=(t,n,...a)=>({t,f:()=>agir(j,n,i,...a)}),I=t=>({t,i:1}),G=(t,id,ex,n)=>({t,g:[id,ex,(q)=>agir(j,n,i,q),i]});if(!p)return null;const br=o?.t=='caisse';if(p.occ&&p.occ!=j.id&&p.t!='reserve'&&!(p.t=='bac'&&br))return I('Déjà occupé');
- if(p.brl)return o?.t=='ext'?{t:'Garder : éteindre',h:[1.4,()=>agir(j,'eteindre',i),4]}:I("Au feu ! Va chercher l'extincteur");if(p.bo)return o?I('Bouché ! Il faut les mains libres'):G('Déboucher','deboucher',{},'deboucher');
+ if(p.brl)return o?.t=='ext'?{t:'Garder : éteindre',h:[1.4,()=>agir(j,'eteindre',i),4]}:I("Au feu ! Va chercher l'extincteur");if(p.bo)return G('Déboucher','deboucher',{},'deboucher');
  switch(p.t){
  case'livraison':return!W.colis.length?null:o?I('Mains pleines'):A('Prendre : '+ING[W.colis[0][0]].n.toLowerCase(),'colis');
  case'reserve':return o?.t=='colis'?rangeDe(o.g)=='reserve'?A('Ranger','ranger'):I(o.g=='bois'?'Les bûches vont à côté du four':'Le fût va derrière le bar'):br?A('Remettre en réserve','ranger'):!o?{t:'Chercher une caisse',g:['reserve',{},r=>agir(j,'sortir',i,r.g),i]}:null;
@@ -1212,7 +1212,7 @@ function simLocal(j,dt){const J=moi(j);if(!J)return;const e=j.auto?j.auto(j,dt):
  const an=anneau[j.idx],k=J.m!=null?{x:devant(j)[0],z:devant(j)[1],m:1}:j.cible;an.visible=!!k&&(!!k.m||!!of);if(k){an.position.set(k.x,k.fl||k.m?.05:.98,k.z);an.scale.setScalar(k.m&&W.po[J.m]?.t=='table'?1.6:1.05+Math.sin(tps*7)*.04);an.material.color.set(k.m?(libre(k.x,k.z,W.po[J.m])?0x7cff8a:0xff5a4a):j.idx?0xffe45c:0xffffff)}}
 /* ---------- Coop en ligne : l'hôte simule, les invités envoient position et actions ----------
    Trois transports : le salon claude.ai, le pair-à-pair (fichier ouvert hors de claude.ai), et un canal local pour les tests. */
-const VERSION='2.2';
+const VERSION='2.2.1';
 let lien=null,salon=null;const salonPret=(async()=>{try{salon=await window.claude?.use?.('room')||null}catch{}return salon})();
 const ouvreCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPRSTUVWXYZ'[Math.floor(R()*23)]).join('');
 async function tClaude(code,h,cb){const r=await salon.join('flam-'+code.toLowerCase());r.onPeers(c=>{for(const p of[...c.joined,...c.updated])if(!p.sameTab)cb.data(p.peer,p.presence);for(const p of c.left)cb.part(p.peer)},()=>cb.perdu());if(h)salon.presence({salle:code,nom:OPT.nom||'Une auberge'}).catch(()=>{});return{id:r.peers().find(p=>p.sameTab)?.peer||null,ido:()=>r.peers().find(p=>p.sameTab)?.peer,dire:o=>r.presence(o).catch(()=>{}),fin(){r.leave().catch(()=>{});salon.presence({salle:null,nom:null}).catch(()=>{})}}}
