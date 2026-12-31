@@ -535,18 +535,18 @@ const SON={prise:()=>son(420,.07),pose:()=>son(280,.08),ing:()=>son(620,.08,'sin
 const osc=(ty,f,t,d,o,det=0)=>{const x=ac.createOscillator();x.type=ty;x.frequency.value=f;x.detune.value=det;x.connect(o);x.start(t);x.stop(t+d+.35);return x};
 const filtre=(ty,f,q,o)=>{const x=ac.createBiquadFilter();x.type=ty;x.frequency.value=f;x.Q.value=q;x.connect(o);return x};
 /* ---- musique : de vrais enregistrements, sous licence libre (auteurs crédités dans les paramètres) ---- */
-const MORC={spensierata:['La Spensierata (Polka)','Bruno Belotti','CC BY-SA 3.0',1],estate:['Benvenuta Estate! (Mazurka)','Bruno Belotti','CC BY-SA 3.0',2],bavario:['Choro Bavario','MSTR','CC BY-SA 3.0',2],glee:['Glee Club Polka','Kevin MacLeod (incompetech.com)','CC BY 4.0',1],duet:['Duet Musette','Kevin MacLeod (incompetech.com)','CC BY 4.0',1],musette:['Musette Way','abydos_music (Pixabay)','licence Pixabay',1]};
-const LISTES={menu:['duet','musette'],matin:['musette','estate','duet'],service:['spensierata','bavario','glee','estate'],soir:['duet','musette']};
+const MORC={spensierata:['La Spensierata (Polka)','Bruno Belotti','CC BY-SA 3.0',1],estate:['Benvenuta Estate! (Mazurka)','Bruno Belotti','CC BY-SA 3.0',2],bavario:['Choro Bavario','MSTR','CC BY-SA 3.0',2],glee:['Glee Club Polka','Kevin MacLeod (incompetech.com)','CC BY 4.0',1],duet:['Duet Musette','Kevin MacLeod (incompetech.com)','CC BY 4.0',1],musette:['Musette Way','abydos_music (Pixabay)','licence Pixabay',1],fiddles:['Fiddles McGinty','Kevin MacLeod (incompetech.com)','CC BY 4.0',1],galway:['Galway','Kevin MacLeod (incompetech.com)','CC BY 4.0',1],village:['Village Consort','Kevin MacLeod (incompetech.com)','CC BY 4.0',1],chenille:['Bushwick Tarentella (extrait)','Kevin MacLeod (incompetech.com)','CC BY 4.0',1]};
+const LISTES={menu:['duet','musette'],matin:['musette','estate','duet','village'],service:['spensierata','bavario','glee','estate','fiddles','galway'],soir:['duet','musette','village'],chenille:['chenille']};
 let mus=null,musH='',musD='',musN=0;const musKO=new Set();
-function humeur(){if(enMenu||!W)return'menu';if(W.ph=='matin'||W.ph=='salon')return'matin';if(W.ph=='soir'||W.ph=='ferm')return'soir';return'service'}
+function humeur(){if(enMenu||!W)return'menu';if(W.ph=='matin'||W.ph=='salon')return'matin';if(W.ph=='soir'||W.ph=='ferm')return'soir';return W.evj?.t=='chenille'?'chenille':'service'}
 const bousculade=()=>W&&!enMenu&&W.ph=='service'&&(W.bat>0||W.evj?.t=='chenille'||W.ral?.on||W.po.some(p=>p.brl)||W.po.filter(p=>['commande','attend'].includes(p.ph)).length>=5||W.mode=='horde'&&W.vague>4);
 function morceau2(h){const l=LISTES[h].filter(k=>!musKO.has(k));if(!l.length)return;const c=l.filter(k=>k!=musD),k=pris(c.length?c:l),a=new Audio('son/'+k+'.mp3');a.preload='auto';a.volume=0;a.preservesPitch=true;let n=MORC[k][3];const o={a,k,f:0,fin:0};a.onended=()=>{if(--n>0){a.currentTime=0;a.play().catch(()=>{})}else o.fin=2};a.onerror=()=>{musKO.add(k);o.fin=2};musD=k;a.play().catch(()=>{o.fin=2});return o}
-let sortants=[];
+let sortants=[],garde=null;/* le morceau interrompu par la chenille, repris ensuite où il en était */
 function orchestre(){const h=humeur(),muet=!OPT.vm||document.hidden;
- if(mus&&(musH!=h&&!(LISTES[h].includes(mus.k)&&mus.f>.5&&h!='service')||mus.fin==2)){if(mus.fin!=2)sortants.push(mus);mus=null;musN=performance.now()+(h=='service'?900:2200)}
- musH=h;if(!mus&&!muet&&performance.now()>musN){mus=morceau2(h);if(!mus)musN=1/0}
- sortants=sortants.filter(o=>{o.f=Math.max(0,o.f-.07);o.a.volume=o.f*OPT.vm*.8;if(!o.f)o.a.pause();return o.f});
- if(mus){const a=mus.a;if(muet){if(!a.paused)a.pause()}else if(a.paused&&!a.ended&&mus.f>0)a.play().catch(()=>{});mus.f=Math.min(1,mus.f+.05);a.volume=Math.min(1,mus.f*OPT.vm*.8);const r=bousculade()?1.07:1;if(Math.abs(a.playbackRate-r)>.005)a.playbackRate+=(r-a.playbackRate)*.05}}
+ if(mus&&(musH!=h&&!(LISTES[h].includes(mus.k)&&mus.f>.5&&h!='service')||mus.fin==2)){if(mus.fin!=2){if(h=='chenille')garde=mus;sortants.push(mus)}mus=null;musN=performance.now()+(h=='chenille'?0:h=='service'?900:2200);if(musH=='chenille'&&h=='service'&&garde){mus=garde;sortants=sortants.filter(o=>o!==mus);mus.f=Math.max(mus.f,.02)}if(h!='chenille')garde=null}
+ musH=h;if(!mus&&!muet&&performance.now()>musN){mus=morceau2(h);if(!mus)musN=1/0;else if(h=='chenille')mus.f=.95}
+ sortants=sortants.filter(o=>{o.f=Math.max(0,o.f-(h=='chenille'?.2:.07));o.a.volume=o.f*OPT.vm*.8;if(!o.f)o.a.pause();return o.f});
+ if(mus){const a=mus.a;if(muet){if(!a.paused)a.pause()}else if(a.paused&&!a.ended&&mus.f>0)a.play().catch(()=>{});mus.f=Math.min(1,mus.f+.05);a.volume=Math.min(1,mus.f*OPT.vm*.8);const r=bousculade()&&h!='chenille'?1.07:1;if(Math.abs(a.playbackRate-r)>.005)a.playbackRate+=(r-a.playbackRate)*.05}}
 /* ---- ambiance : brouhaha selon le nombre de clients, feu qui crépite, verres qui tintent ---- */
 function ambianceS(){const boucle=(ty,f,q)=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=BRUIT;s.loop=true;g.gain.value=0;s.connect(filtre(ty,f,q,g));g.connect(gA);s.start();return g};const voix=[[310,3],[520,4],[760,4]].map(([f,q])=>boucle('bandpass',f,q)),feu=boucle('lowpass',240,.5),plu=boucle('bandpass',2600,.4),soir=boucle('bandpass',4300,14);
  setInterval(()=>{if(document.hidden||!ac)return;const jeu=W&&!enMenu,n=jeu?W.cl.filter(c=>c.s).length:0,t=ac.currentTime,F=jeu&&W.ph!='soir'?W.feu:0;voix.forEach((g,i)=>g.gain.setTargetAtTime(n?(.05+Math.min(n,12)*.021)*(.35+R()*1.3)*[1,.8,.45][i]:0,t,.09+R()*.12));plu.gain.setTargetAtTime(jeu&&(W.evj?.t=='averse'||meteo()=='pluie')?.14:0,t,.6);feu.gain.setTargetAtTime(F*.09,t,.3);soir.gain.setTargetAtTime(enMenu?.02*(Math.sin(t*2.1)>.2?1:.1):0,t,.05);
@@ -1212,7 +1212,7 @@ function simLocal(j,dt){const J=moi(j);if(!J)return;const e=j.auto?j.auto(j,dt):
  const an=anneau[j.idx],k=J.m!=null?{x:devant(j)[0],z:devant(j)[1],m:1}:j.cible;an.visible=!!k&&(!!k.m||!!of);if(k){an.position.set(k.x,k.fl||k.m?.05:.98,k.z);an.scale.setScalar(k.m&&W.po[J.m]?.t=='table'?1.6:1.05+Math.sin(tps*7)*.04);an.material.color.set(k.m?(libre(k.x,k.z,W.po[J.m])?0x7cff8a:0xff5a4a):j.idx?0xffe45c:0xffffff)}}
 /* ---------- Coop en ligne : l'hôte simule, les invités envoient position et actions ----------
    Trois transports : le salon claude.ai, le pair-à-pair (fichier ouvert hors de claude.ai), et un canal local pour les tests. */
-const VERSION='2.2.1';
+const VERSION='2.3';
 let lien=null,salon=null;const salonPret=(async()=>{try{salon=await window.claude?.use?.('room')||null}catch{}return salon})();
 const ouvreCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPRSTUVWXYZ'[Math.floor(R()*23)]).join('');
 async function tClaude(code,h,cb){const r=await salon.join('flam-'+code.toLowerCase());r.onPeers(c=>{for(const p of[...c.joined,...c.updated])if(!p.sameTab)cb.data(p.peer,p.presence);for(const p of c.left)cb.part(p.peer)},()=>cb.perdu());if(h)salon.presence({salle:code,nom:OPT.nom||'Une auberge'}).catch(()=>{});return{id:r.peers().find(p=>p.sameTab)?.peer||null,ido:()=>r.peers().find(p=>p.sameTab)?.peer,dire:o=>r.presence(o).catch(()=>{}),fin(){r.leave().catch(()=>{});salon.presence({salle:null,nom:null}).catch(()=>{})}}}
