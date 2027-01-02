@@ -332,6 +332,7 @@ body:has(#ecran:not([hidden])) .equipe,body:has(.geste) .equipe{display:none}.ta
 body:has(#ecran:not([hidden])) .pouB{display:none}
 .brT .prendM{font:800 13.5px/1.2 Nunito,sans-serif!important;text-align:center!important;background:#2f6247!important;color:#fff6e0!important;border-radius:9px!important;padding:8px!important}.brT .prendM:disabled{opacity:.5}.metC strong{display:block;margin-top:8px;color:#2f6247}
 .metC .px{font-size:17px!important;top:12px!important;bottom:auto!important;right:-7px}.brT .prendM{min-height:0!important;height:auto!important;align-self:start}
+.majV{position:fixed;right:14px;bottom:14px;z-index:80;padding:10px 17px;border-radius:24px;border:2px solid #e2b04e;background:#2f6247;color:#fff6e0;font:800 15px/1.2 Nunito,sans-serif;box-shadow:0 0 0 3px #1c0c06,0 6px 14px #0008;cursor:pointer}.majV[hidden]{display:none}
 </style><div id="ecran" hidden><div class="carte" id="carte"></div></div>
 <div id="menu"><small id="vers"></small><div id="logo"><svg viewBox="0 0 140 92" aria-hidden="true"><path d="M70 2c4 12 20 18 19 35-1 13-10 20-19 20s-20-7-19-20c1-8 6-10 7-18 4 3 6 7 6 11 5-6 8-17 6-28z" fill="#d8262c"/><path d="M71 28c2 7 9 10 8 18-1 6-5 9-9 9s-10-3-9-10c1-6 8-9 10-17z" fill="#ffb03a"/><g transform="rotate(-6 70 68)"><rect x="42" y="59" width="56" height="17" rx="7" fill="#d9a05c"/><rect x="27" y="64" width="14" height="7" rx="3.5" fill="#a86a34"/><rect x="99" y="64" width="14" height="7" rx="3.5" fill="#a86a34"/></g><g fill="none" stroke="#e9b44c" stroke-width="3" stroke-linecap="round"><path d="M8 52c8 2 12 8 14 16M12 46l4 8M4 60l10 1M20 52l0 8M132 52c-8 2-12 8-14 16M128 46l-4 8M136 60l-10 1M120 52l0 8"/></g></svg><h1>Flam'Chef</h1><p>L'héritage familial</p></div><nav id="nav"><button>Chargement…</button></nav></div>
 
@@ -1112,8 +1113,8 @@ const nCh=p=>p.n??2;
 const PLC=[[-1,0],[1,0],[0,-1],[0,1]],placesT=p=>{const a=(p.as||[]).slice(0,nCh(p));for(let k=0;a.length<nCh(p);k++)if(!a.includes(k))a.push(k);return a};
 /* le prochain emplacement où une chaise tient vraiment, ou -1 */
 /* la case à côté de la porte peut recevoir une chaise, tant que les clients ont encore une issue depuis l'entrée */
-const coteP=(x,z,p)=>x==7&&z==0&&!!p&&[[8,-1],[8,1]].some(([a,c])=>!W.po.some(q=>q!==p&&!q.dep&&!PLATS.includes(q.t)&&(q.x==a&&q.z==c||q.t=='table'&&assises(q).some(([u,v])=>u==a&&v==c)))&&!(p.x==a&&p.z==c));
-const placeCh=p=>{const u=placesT(p),b=bloque(1);for(const k of[0,1,2,3]){if(u.includes(k))continue;const[x,z]=assises({...p,n:u.length+1,as:[...u,k]})[u.length];if(x<1+XC()||!dedans(x,z)&&!coteP(x,z,p)||x==9||b.has(cel(x,z))||aPorte(x,z))continue;const m=mures(),n=p.n,as=p.as;p.as=[...u,k];p.n=u.length+1;const pis=mures()>m;p.n=n;p.as=as;if(!pis)return k}return-1};
+const coteP=(x,z,p)=>x==7&&z==0&&!!p&&[[8,-1],[8,1]].some(([a,c])=>!W.po.some(q=>q!==p&&!q.dep&&!PLATS.includes(q.t)&&q.x==a&&q.z==c)&&!(p.x==a&&p.z==c));
+const placeCh=p=>{const u=placesT(p),b=bloque(1);for(const k of[0,1,2,3]){if(u.includes(k))continue;const[x,z]=assises({...p,n:u.length+1,as:[...u,k]})[u.length];if(x<1+XC()||!dedans(x,z)&&!coteP(x,z,p)||x==9||b.has(cel(x,z))||aPorte(x,z))continue;/* une chaise ne ferme jamais un passage : on se faufile */return k}return-1};
 const assises=p=>(p.t=='table'?placesT(p).map(k=>PLC[k]):p.t=='zinc'?[[0,-1]]:[]).map(c=>{const[a,b]=tourne(p,...c);return[p.x+a,p.z+b]});
 const newP=(t,x,z,g,r)=>{const p={t,x,z};if(r)p.r=r;if(g)p.g=g;if(t=='four')p.f=[0,0,0];if(estT(p)||t=='guichet')Object.assign(p,{ph:'vide',cmd:[],pat:1});return p};
 function mondeNeuf(mode){const o=0,w={mode,...(mode=='histoire'?{tr:ruineT(),trs:{},bon:1}:{}),rsq:mode=='histoire'&&(OPT.rsq??1)?1:0,jour:1,ph:'matin',t:0,hor:0,ho:1,arg:150,rep:3,xp:0,niv:1,pts:0,tal:{},am:{},rec:['tradi'],boi:['biere'],jrec:['tradi'],offre:null,
@@ -1150,7 +1151,7 @@ function chemin(x0,z0,x1,z1,sal){const g=sal?XC()+1:XG;x0=borne(Math.round(x0),g
 const portes=()=>{const c=XC();return[[-8,2],[-8,-1],...portesZ().flatMap(z=>[-1,0,1].map(i=>[c+i,z]))]},aPorte=(x,z)=>portes().some(([a,b])=>a==x&&b==z);
 const libre=(x,z,p)=>{/* la benne ne quitte pas la cour, et laisse libres la porte et l'aire de livraison */if(p.t=='benne')return(x==-10||x==-11)&&z>=0&&z<=4&&!(x==-10&&z<=2)&&!W.po.some(q=>q!==p&&q.x==x&&q.z==z);if(!dedans(x,z)||x>8&&p.t!='table'&&p.t!='deco'||aPorte(x,z))return false;const b=bloque(1);const c=[[x,z],...assises({...p,x,z})];if(estT(p)&&x<1+XC())return false;return c.every(([a,d],i)=>(dedans(a,d)||i>0&&coteP(a,d,p))&&!aPorte(a,d)&&!b.has(cel(a,d)))&&!W.po.some(q=>q.t=='livraison'&&q.x==x&&q.z==z)};
 /* un meuble neuf ne doit ni être muré, ni murer son voisin */
-function mures(){const b=bloque(1),vu=new Set(),f=[],d=W.po.find(p=>p.t=='four'),K=[[1,0],[-1,0],[0,1],[0,-1]];const v=(x,z)=>{const c=cel(x,z);if(!vu.has(c)&&!b.has(c)&&(dedans(x,z)||x<-8&&x>=-12&&z>=-4&&z<=4)){vu.add(c);f.push([x,z])}};for(const a of[Math.floor(d.x),Math.ceil(d.x)])v(a,d.z+1);while(f.length){const[x,z]=f.pop();for(const[a,c]of K)if(!mince(x,z,x+a,z+c))v(x+a,z+c)}return W.po.filter(q=>!q.dep&&!['mur','deco','chaise','table'].includes(q.t)&&![Math.floor(q.x),Math.ceil(q.x)].some(x=>K.some(([a,c])=>vu.has(cel(x+a,q.z+c))))).length}
+function mures(){const b=bloque(),vu=new Set(),f=[],d=W.po.find(p=>p.t=='four'),K=[[1,0],[-1,0],[0,1],[0,-1]];const v=(x,z)=>{const c=cel(x,z);if(!vu.has(c)&&!b.has(c)&&(dedans(x,z)||x<-8&&x>=-12&&z>=-4&&z<=4)){vu.add(c);f.push([x,z])}};for(const a of[Math.floor(d.x),Math.ceil(d.x)])v(a,d.z+1);while(f.length){const[x,z]=f.pop();for(const[a,c]of K)if(!mince(x,z,x+a,z+c))v(x+a,z+c)}return W.po.filter(q=>!q.dep&&!['mur','deco','chaise','table'].includes(q.t)&&![Math.floor(q.x),Math.ceil(q.x)].some(x=>K.some(([a,c])=>vu.has(cel(x+a,q.z+c))))).length}
 const gene=(p,x,z)=>{const n=mures(),X=p.x,Z=p.z;p.x=x;p.z=z;W.po.push(p);const m=mures();W.po.pop();p.x=X;p.z=Z;return m>n};
 /* déplacer une porte : elle échange sa place avec le pan de mur suivant dont les deux côtés sont libres */
 function bougerPorte(k,d){const c=XC(),dp=[...portesZ()],z0=dp[k],n0=mures(),L=b=>x=>!b.has(cel(...x));if(z0==null)return'';for(let z=z0+d;z>=-3&&z<=ZM();z+=d){if(dp[1-k]==z)break;const m=W.po.find(p=>['mur','passeplat'].includes(p.t)&&p.x==c&&p.z==z);if(!m)break;const b=bloque(1);if(![[c-1,z],[c+1,z]].every(L(b)))continue;const a=W.dp;m.z=z0;dp[k]=z;W.dp=dp;if(mures()<=n0)return'';m.z=z;dp[k]=z0;W.dp=a}return'Rien à faire par là : libère d\'abord les cases de chaque côté du mur (bar, plonge, meubles)'}
@@ -2560,7 +2561,7 @@ if(TACT){document.body.classList.add('tact');setInterval(rangeM,350);$('taches')
  document.addEventListener('gesturestart',e=>e.preventDefault())}
 /* ---------- Coop en ligne : l'hôte simule, les invités envoient position et actions ----------
    Trois transports : le salon claude.ai, le pair-à-pair (fichier ouvert hors de claude.ai), et un canal local pour les tests. */
-const VERSION='4.28';
+const VERSION='4.29';
 let lien=null,salon=null;const salonPret=(async()=>{try{salon=await window.claude?.use?.('room')||null}catch{}return salon})();
 const ouvreCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPRSTUVWXYZ'[Math.floor(R()*23)]).join('');
 async function tClaude(code,h,cb){const r=await salon.join('flam-'+code.toLowerCase());r.onPeers(c=>{for(const p of[...c.joined,...c.updated])if(!p.sameTab)cb.data(p.peer,p.presence);for(const p of c.left)cb.part(p.peer)},()=>cb.perdu());if(h)salon.presence({salle:code,nom:OPT.nom||'Une auberge'}).catch(()=>{});return{id:r.peers().find(p=>p.sameTab)?.peer||null,ido:()=>r.peers().find(p=>p.sameTab)?.peer,dire:o=>r.presence(o).catch(()=>{}),fin(){r.leave().catch(()=>{});salon.presence({salle:null,nom:null}).catch(()=>{})}}}
@@ -2828,6 +2829,10 @@ function vueFuites(dt){const on=!!W&&!enMenu&&!trN('toit')&&(meteo()=='pluie'||m
  for(const q of FUITES){q.k+=((on?1:0)-q.k)*Math.min(1,dt*(on?2.5:.35));q.g.visible=q.k>.03;if(!q.g.visible)continue;if(q.p)q.p.material.opacity=.62*q.k;const H=2.75,u=tps/q.t+q.o,c=Math.floor(u),k=u-c;
   q.d.forEach((m,i)=>{const a=(k+i*.5)%1;/* la goutte gonfle au plafond, puis tombe */const ch=Math.max(0,(a-.28)/.72);m.visible=on;m.position.y=H-(H-q.y)*ch*ch;const s=a<.28?a/.28:1;m.scale.set(s,s*(1+ch*1.9),s)});q.f.visible=on;q.f.scale.y=H-q.y;q.f.position.y=(H+q.y)/2;q.f.material.opacity=.3;
   const b=(u*2)%1,n=Math.floor(u*2),l=q.s?.17:.42;if(n!=q.n){q.n=n;if(on&&plicT<0){plicT=.16;SON.plic(q.s)}}q.r.scale.setScalar(.03+b*l);q.r.material.opacity=on?.85*(1-b):0;q.e.forEach((m,i)=>{const w=i*1.57+n*2.1,h=b/.55;m.visible=on&&h<1;m.position.set(Math.cos(w)*h*.24,q.y+Math.sin(h*Math.PI)*.24,Math.sin(w)*h*.24)})}}
+/* ---- une version plus récente est en ligne : on le dit, sans jamais couper une partie ---- */
+const majE=dom('button','majV',document.body);majE.type='button';majE.hidden=true;let majV='';majE.onclick=()=>location.reload();
+const verifV=async()=>{if(majV||window.claude||!location.protocol.startsWith('http'))return;try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(/^\d+\.\d+$/.test(v)&&v!=VERSION)majV=v}catch{}};
+setTimeout(verifV,4000);setInterval(verifV,300000);setInterval(()=>{const on=!!majV&&(enMenu||W?.ph=='soir'||W?.ph=='salon'||!$('ecran').hidden);if(majE.hidden==on){majE.hidden=!on;majE.textContent=`Nouvelle version ${majV} : recharger`}},1000);
 </script>
 </body>
 </html>
